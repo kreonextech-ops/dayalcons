@@ -59,6 +59,7 @@ const CRMLeads = () => {
   const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
   const [sortOrder, setSortOrder] = useState("newest");
+  const [statusFilter, setStatusFilter] = useState("ongoing");
   const [filterEmployee, setFilterEmployee] = useState("");
   const [filterService, setFilterService] = useState("");
       const [filterStartDate, setFilterStartDate] = useState("");
@@ -586,6 +587,19 @@ ${finalNotes}`;
                       </select>
 
                       <select 
+                        value={statusFilter}
+                        onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[150px]"
+                        title="Filter by Status"
+                      >
+                        <option value="ongoing">Ongoing Leads</option>
+                        <option value="all">All Leads</option>
+                        <option value="new">New Leads</option>
+                        <option value="success">Success (Won)</option>
+                        <option value="closed">Closed (Lost)</option>
+                      </select>
+
+                      <select 
                         value={sortOrder}
                         onChange={(e) => { setSortOrder(e.target.value); setCurrentPage(1); }}
                         className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[140px]"
@@ -596,12 +610,6 @@ ${finalNotes}`;
                            <option value="name_asc">Name (A-Z)</option>
                            <option value="name_desc">Name (Z-A)</option>
                            <option value="status">Status (A-Z)</option>
-                        </optgroup>
-                        <optgroup label="Filter Status">
-                           <option value="status_new">New Leads</option>
-                           <option value="status_ongoing">Ongoing Leads</option>
-                           <option value="status_success">Success (Won)</option>
-                           <option value="status_closed">Closed (Lost)</option>
                         </optgroup>
                         <optgroup label="Filter Temp">
                            <option value="temp_hot">Hot Leads</option>
@@ -662,24 +670,26 @@ ${finalNotes}`;
                         });
                      }
 
-                     if (sortOrder === "status_new") {
+                     if (statusFilter === "new") {
                         filtered = filtered.filter(x => (x.status || "").toLowerCase() === "new");
-                     } else if (sortOrder === "status_ongoing") {
+                     } else if (statusFilter === "ongoing") {
                         filtered = filtered.filter(x => {
                            const st = (x.status || "").toLowerCase();
                            return st === "ongoing" || st === "contacted" || st === "visit" || st === "quotation" || st === "negotiation";
                         });
-                     } else if (sortOrder === "status_success") {
+                     } else if (statusFilter === "success") {
                         filtered = filtered.filter(x => {
                            const st = (x.status || "").toLowerCase();
                            return st === "success" || st === "won" || st === "converted";
                         });
-                     } else if (sortOrder === "status_closed") {
+                     } else if (statusFilter === "closed") {
                         filtered = filtered.filter(x => {
                            const st = (x.status || "").toLowerCase();
                            return st === "closed" || st === "lost" || st === "junk";
                         });
-                     } else if (sortOrder === "temp_hot") {
+                     }
+
+                     if (sortOrder === "temp_hot") {
                         filtered = filtered.filter(x => (x.lead_temperature || "").toLowerCase().includes("hot"));
                      } else if (sortOrder === "temp_warm") {
                         filtered = filtered.filter(x => (x.lead_temperature || "").toLowerCase().includes("warm"));

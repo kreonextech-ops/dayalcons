@@ -107,12 +107,15 @@ const Navbar = (props) => {
   return (
     <nav className="sticky top-0 z-50 flex flex-row items-center justify-between bg-white/80 p-3 border-b border-gray-100 backdrop-blur-xl dark:bg-[#0b1437cc] dark:border-navy-700 w-full -mx-4 px-6 md:-mx-2 md:px-4 xl:-mx-2 xl:px-4 shadow-sm">
       <div className="ml-[6px] flex items-center gap-4">
-        <span
-          className="flex cursor-pointer text-xl text-gray-600 dark:text-white xl:hidden"
+        <button
+          type="button"
+          className="flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-xl text-gray-600 hover:bg-gray-100 dark:text-white dark:hover:bg-navy-700 transition-colors"
           onClick={onOpenSidenav}
+          title={props.isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
+          aria-label={props.isSidebarOpen ? "Close Sidebar" : "Open Sidebar"}
         >
           <FiAlignJustify className="h-6 w-6" />
-        </span>
+        </button>
         
         <div>
           <div className="h-6 w-auto pt-1 flex items-center gap-2">

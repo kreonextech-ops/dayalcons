@@ -79,7 +79,7 @@ export default function Footer() {
                   Dayal Constructions & Co.
                 </span>
                 <span className="text-[16px] md:text-[18px] text-gray-700 leading-tight mt-1 text-center" style={{ fontFamily: "'Monotype Corsiva', 'Apple Chancery', cursive" }}>
-                  Born To Build
+                  Born To Build...
                 </span>
               </div>
             </motion.div>

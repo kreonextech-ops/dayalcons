@@ -12,29 +12,7 @@ type LocationType = "Plains" | "Hills";
 type PackageType = "Standard" | "Premium" | "Luxury";
 type FloorType = "Ground Floor" | "G + 1 Floor" | "G + 2 Floor" | "G + 3 Floor" | "G + 4 & Above";
 
-const SERVICE_RATES: Record<ServiceType, number> = {
-  "2D Floor Plan": 5, // per sq.ft
-  "3D Floor Plan": 10, // per sq.ft
-  "Interior Design": 5000, // per room
-  "3D Front Elevation": 15000, // Flat rate
-};
 
-const CONSTRUCTION_RATES: Record<LocationType, Record<FloorType, Record<PackageType, number>>> = {
-  Plains: {
-    "Ground Floor": { "Standard": 2000, "Premium": 2400, "Luxury": 2800 },
-    "G + 1 Floor":  { "Standard": 1800, "Premium": 2200, "Luxury": 2600 },
-    "G + 2 Floor":  { "Standard": 1600, "Premium": 2000, "Luxury": 2400 },
-    "G + 3 Floor":  { "Standard": 1400, "Premium": 1800, "Luxury": 2200 },
-    "G + 4 & Above":{ "Standard": 1200, "Premium": 1600, "Luxury": 2000 }
-  },
-  Hills: {
-    "Ground Floor": { "Standard": 2400, "Premium": 2800, "Luxury": 3200 },
-    "G + 1 Floor":  { "Standard": 2200, "Premium": 2600, "Luxury": 3000 },
-    "G + 2 Floor":  { "Standard": 2000, "Premium": 2400, "Luxury": 2800 },
-    "G + 3 Floor":  { "Standard": 1800, "Premium": 2200, "Luxury": 2600 },
-    "G + 4 & Above":{ "Standard": 1600, "Premium": 2000, "Luxury": 2400 }
-  }
-};
 
 const getFloorMultiplier = (floor: FloorType) => {
   switch(floor) {
@@ -52,6 +30,7 @@ export default function InstantQuoteMaker() {
   const [quoteCategory, setQuoteCategory] = useState<QuoteCategory>("Construction");
   const [name, setName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
+  const [address, setAddress] = useState<string>("");
   const [isQuoteGenerated, setIsQuoteGenerated] = useState<boolean>(false);
   const [nameError, setNameError] = useState<string>("");
   const [phoneError, setPhoneError] = useState<string>("");
@@ -69,27 +48,12 @@ export default function InstantQuoteMaker() {
   // --- Calculations ---
   const isValidPhone = (p: string) => /^[0-9]{10}$/.test(p);
 
-  const getEstimate = () => {
-    if (quoteCategory === "Service") {
-      if (serviceType === "3D Front Elevation") {
-        return SERVICE_RATES[serviceType];
-      }
-      if (serviceType === "Interior Design") {
-        return SERVICE_RATES[serviceType] * serviceSize;
-      }
-      return SERVICE_RATES[serviceType] * serviceSize * getFloorMultiplier(floor);
-    } else {
-      const rate = CONSTRUCTION_RATES[constLocation][floor][constPackage];
-      return rate * constArea * getFloorMultiplier(floor);
-    }
-  };
-
   // Reset generated state if user changes any input
   useEffect(() => {
     setIsQuoteGenerated(false);
     setPhoneError("");
     setNameError("");
-  }, [quoteCategory, serviceType, serviceSize, constLocation, constPackage, constArea, floor, name, phone]);
+  }, [quoteCategory, serviceType, serviceSize, constLocation, constPackage, constArea, floor, name, phone, address]);
 
   // Reset sizes when changing service type
   useEffect(() => {
@@ -133,18 +97,17 @@ export default function InstantQuoteMaker() {
             ? 'Flat Rate'
             : `${serviceSize} (Total: ${serviceSize * getFloorMultiplier(floor)})`;
             
-      const budgetVal = getEstimate();
-      
       const detailedNotes = quoteCategory === 'Construction'
-        ? `Auto-generated Quote.\nLocation: ${constLocation}\nPackage: ${constPackage}\nFloor: ${floor}\nBase Area: ${constArea} sq.ft\nTotal Multiplied Area: ${constArea * getFloorMultiplier(floor)} sq.ft`
-        : `Auto-generated Quote.\nService: ${serviceType}\nFloor: ${serviceType === 'Interior Design' || serviceType === '3D Front Elevation' ? 'N/A' : floor}\nQty/Area: ${serviceSize}`;
+        ? `Quote Request.\nLocation: ${constLocation}\nPackage: ${constPackage}\nFloor: ${floor}\nBase Area: ${constArea} sq.ft\nTotal Multiplied Area: ${constArea * getFloorMultiplier(floor)} sq.ft\nAddress: ${address.trim() || 'N/A'}`
+        : `Quote Request.\nService: ${serviceType}\nFloor: ${serviceType === 'Interior Design' || serviceType === '3D Front Elevation' ? 'N/A' : floor}\nQty/Area: ${serviceSize}\nAddress: ${address.trim() || 'N/A'}`;
 
       const { error } = await supabase.from('leads').insert([{
         name: name,
         phone: phone,
+        address: address.trim() || null,
         service_type: serviceTypeVal,
         plot_size: plotSizeVal.toString(),
-        budget: budgetVal,
+        budget: null,
         source: 'Website Quote',
         status: 'New',
         lead_temperature: 'Warm',
@@ -159,15 +122,6 @@ export default function InstantQuoteMaker() {
     }
   };
 
-  // --- Formatting ---
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   const getServiceUnit = (type: ServiceType) => {
     if (type === "Interior Design") return "Rooms";
     if (type === "3D Front Elevation") return "Qty";
@@ -177,12 +131,13 @@ export default function InstantQuoteMaker() {
   // --- WhatsApp URLs ---
   const handleWhatsApp = () => {
     const waPhone = "917003070035"; 
+    const addressLine = address.trim() ? `\n*Address:* ${address.trim()}` : "";
     let text = "";
     if (quoteCategory === "Service") {
-      const sizeText = serviceType === "3D Front Elevation" ? "Flat Rate" : serviceType === "Interior Design" ? `${serviceSize} ${getServiceUnit(serviceType)}` : `${serviceSize * getFloorMultiplier(floor)} total ${getServiceUnit(serviceType)} (${floor})`;
-      text = `Hello Dayal Constructions & Co.! I used your Instant Quote Maker.\n\n*Name:* ${name}\n*Quote Type:* Service\n*Service:* ${serviceType}\n*Size/Qty:* ${sizeText}\n*Estimated Cost:* ${formatCurrency(getEstimate())}\n*My Phone:* ${phone}\n\nI would like to discuss this further.`;
+      const sizeText = serviceType === "3D Front Elevation" ? "Standard" : serviceType === "Interior Design" ? `${serviceSize} ${getServiceUnit(serviceType)}` : `${serviceSize * getFloorMultiplier(floor)} total ${getServiceUnit(serviceType)} (${floor})`;
+      text = `Hello Dayal Constructions & Co.! I would like to request a detailed quote.\n\n*Name:* ${name}\n*Quote Type:* Service\n*Service:* ${serviceType}\n*Size/Qty:* ${sizeText}${addressLine}\n*My Phone:* ${phone}\n\nPlease share a detailed quotation.`;
     } else {
-      text = `Hello Dayal Constructions & Co.! I used your Instant Quote Maker.\n\n*Name:* ${name}\n*Quote Type:* Construction\n*Location:* ${constLocation}\n*Package:* ${constPackage}\n*Area:* ${constArea} sq.ft.\n*Estimated Cost:* ${formatCurrency(getEstimate())}\n*My Phone:* ${phone}\n\nI would like to discuss this further.`;
+      text = `Hello Dayal Constructions & Co.! I would like to request a detailed quote.\n\n*Name:* ${name}\n*Quote Type:* Construction\n*Location:* ${constLocation}\n*Package:* ${constPackage}\n*Floor:* ${floor}\n*Area:* ${constArea} sq.ft.${addressLine}\n*My Phone:* ${phone}\n\nPlease share a detailed quotation.`;
     }
     const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
@@ -203,7 +158,7 @@ export default function InstantQuoteMaker() {
             viewport={{ once: true }}
             className="font-semibold text-[11px] tracking-[3px] text-[#18AFFF] uppercase mb-2"
           >
-            INSTANT QUOTE MAKER
+            ESTIMATE QUOTE
           </motion.div>
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
@@ -212,16 +167,16 @@ export default function InstantQuoteMaker() {
             transition={{ delay: 0.1 }}
             className="text-[32px] md:text-[40px] font-[800] text-white leading-[1.1] mb-3"
           >
-            Get Your Instant Quote
+            Get Your Estimate Quote
           </motion.h2>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-[15px] font-[500] text-white/80 max-w-[500px] mx-auto"
+            className="text-[15px] font-[500] text-white/80 max-w-[540px] mx-auto"
           >
-            Select your service or construction package, provide your number, and receive an instant estimated quotation.
+            Select your service or construction package, share your details, and our team will contact you via WhatsApp or call for a detailed quote.
           </motion.p>
         </div>
 
@@ -439,13 +394,30 @@ export default function InstantQuoteMaker() {
               {phoneError && <p className="text-red-500 text-[11px] font-semibold mt-1.5">{phoneError}</p>}
             </div>
 
+            {/* Address Input */}
+            <div className="col-span-1 md:col-span-2">
+              <label className="block text-[11px] font-[700] text-[#062B55] mb-2 uppercase tracking-wide">
+                Site / Project Address
+              </label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[18px] text-[#062B55]/40">location_on</span>
+                <input 
+                  type="text"
+                  placeholder="Enter your site or project address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="w-full bg-[#F7FBFF] border border-[#062B55]/10 focus:border-[#18AFFF] rounded-[10px] pl-11 pr-4 py-3 text-[14px] font-[600] text-[#062B55] focus:outline-none transition-colors h-[45px]"
+                />
+              </div>
+            </div>
+
             {/* Action Button */}
             <div className="col-span-1 md:col-span-2 mt-2">
               <button 
                 onClick={handleShowQuote}
                 className="w-full bg-[#18AFFF] text-white font-bold text-[15px] py-4 rounded-[12px] shadow-[0_8px_20px_rgba(24,175,255,0.3)] hover:-translate-y-0.5 hover:shadow-[0_12px_25px_rgba(24,175,255,0.4)] transition-all duration-300"
               >
-                Show My Estimate
+                Get My Estimate Quote
               </button>
             </div>
           </div>
@@ -460,19 +432,25 @@ export default function InstantQuoteMaker() {
                 className="overflow-hidden"
               >
                 <div className="bg-[#062B55]/5 border border-[#062B55]/10 rounded-[16px] p-6 text-center relative">
-                  <p className="text-[11px] font-[800] text-[#18AFFF] uppercase tracking-widest mb-2">Estimated Cost</p>
-                  <h4 className="text-[36px] font-[800] text-[#062B55] mb-2 leading-none flex items-start justify-center">
-                    {formatCurrency(getEstimate())}
-                    <sup className="text-[20px] text-[#18AFFF] ml-1 mt-1">*</sup>
+                  <div className="w-12 h-12 rounded-full bg-[#18AFFF]/15 text-[#18AFFF] flex items-center justify-center mx-auto mb-3">
+                    <span className="material-symbols-outlined text-[26px]">mark_chat_read</span>
+                  </div>
+                  <p className="text-[11px] font-[800] text-[#18AFFF] uppercase tracking-widest mb-2">Quote Request Received</p>
+                  <h4 className="text-[22px] md:text-[26px] font-[800] text-[#062B55] mb-2 leading-snug">
+                    You Will Be Contacted Shortly
                   </h4>
+                  <p className="text-[14px] font-[600] text-[#062B55]/80 max-w-[480px] mx-auto mb-3">
+                    Thank you, <span className="font-[800] text-[#062B55]">{name}</span>! Our team will contact you through <span className="font-[800] text-[#062B55]">WhatsApp or Call</span> on <span className="font-[800] text-[#062B55]">{phone}</span> for your detailed quote.
+                  </p>
                   
-                  <p className="text-[13px] font-[600] text-[#062B55]/70 mb-5">
+                  <p className="text-[13px] font-[600] text-[#062B55]/65 mb-5">
                     {quoteCategory === "Construction" 
                       ? `${constLocation} • ${constPackage} • ${floor} • ${constArea * getFloorMultiplier(floor)} total sq.ft.`
                       : serviceType === "3D Front Elevation" 
-                        ? `${serviceType} • Flat Rate`
+                        ? `${serviceType}`
                         : `${serviceType} • ${serviceSize} ${getServiceUnit(serviceType)}`
                     }
+                    {address.trim() ? ` • ${address.trim()}` : ""}
                   </p>
                   
                   <div className="flex flex-col sm:flex-row gap-3 max-w-[400px] mx-auto">
@@ -497,7 +475,7 @@ export default function InstantQuoteMaker() {
         >
           <p>
             <sup className="text-[16px] text-[#18AFFF] font-bold relative top-[-0.1em] mr-1">*</sup>
-            <span className="font-bold text-white">Note:</span> This is an estimated cost. The final quotation will be provided following a comprehensive site visit, consultation, and design confirmation.
+            <span className="font-bold text-white">Note:</span> Our engineering team will review your project details and reach out via WhatsApp or call with a tailored, detailed quotation.
           </p>
         </motion.div>
 

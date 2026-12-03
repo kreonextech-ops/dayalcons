@@ -42,7 +42,7 @@ export default function Header() {
               Dayal Constructions & Co.
             </span>
             <span className="text-[14px] md:text-[16px] text-[#5B6472] leading-tight mt-0.5 text-center" style={{ fontFamily: "'Monotype Corsiva', 'Apple Chancery', cursive" }}>
-              Born To Build
+              Born To Build...
             </span>
           </div>
         </Link>

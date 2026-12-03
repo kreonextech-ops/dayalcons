@@ -9,13 +9,17 @@ import routes from "routes.js";
 export default function Admin(props) {
   const { ...rest } = props;
   const location = useLocation();
-  const [open, setOpen] = React.useState(true);
+  const [open, setOpen] = React.useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1200 : true
+  );
   const [currentRoute, setCurrentRoute] = React.useState("Main Dashboard");
 
   React.useEffect(() => {
-    window.addEventListener("resize", () =>
-      window.innerWidth < 1200 ? setOpen(false) : setOpen(true)
-    );
+    const handleResize = () => {
+      window.innerWidth < 1200 ? setOpen(false) : setOpen(true);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
   React.useEffect(() => {
     getActiveRoute(routes);
@@ -109,20 +113,23 @@ export default function Admin(props) {
     <div className="flex h-full w-full">
       <Sidebar open={open} onClose={() => setOpen(false)} />
       {/* Mobile Backdrop */}
-      {open && window.innerWidth < 1200 ? (
+      {open ? (
         <div 
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 xl:hidden"
           onClick={() => setOpen(false)}
         />
       ) : null}
 
       <div className="h-full w-full bg-lightPrimary dark:!bg-navy-900">
         <main
-          className={`mx-[12px] h-full flex-none transition-all md:pr-2 xl:ml-[313px]`}
+          className={`mx-[12px] h-full flex-none transition-all duration-200 md:pr-2 ${
+            open ? "xl:ml-[313px]" : "xl:ml-0"
+          }`}
         >
-          <div className="h-full max-w-[1400px] mx-auto w-full">
+          <div className={`h-full mx-auto w-full transition-all duration-200 ${open ? "max-w-[1400px]" : "max-w-full px-2 md:px-4"}`}>
             <Navbar
-              onOpenSidenav={() => setOpen(true)}
+              onOpenSidenav={() => setOpen((prev) => !prev)}
+              isSidebarOpen={open}
               logoText={"Horizon UI Tailwind React"}
               brandText={currentRoute}
               secondary={getActiveNavbar(routes)}

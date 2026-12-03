@@ -75,7 +75,7 @@ export default function HeroSection() {
                   2000,
                   '',
                   () => setTextColor('#00FFFF'),
-                  'BORN TO BUILD.',
+                  'BORN TO BUILD...',
                   2500,
                   '',
                 ]}
