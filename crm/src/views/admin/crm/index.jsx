@@ -59,7 +59,7 @@ const CRMLeads = () => {
   const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
   const [sortOrder, setSortOrder] = useState("newest");
-  const [statusFilter, setStatusFilter] = useState("ongoing");
+  const [statusFilter, setStatusFilter] = useState("active");
   const [filterEmployee, setFilterEmployee] = useState("");
   const [filterService, setFilterService] = useState("");
       const [filterStartDate, setFilterStartDate] = useState("");
@@ -592,9 +592,10 @@ ${finalNotes}`;
                         className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[135px]"
                         title="Filter by Status"
                       >
+                        <option value="active">New & Ongoing</option>
                         <option value="ongoing">Ongoing Leads</option>
-                        <option value="all">All Leads</option>
                         <option value="new">New Leads</option>
+                        <option value="all">All Leads</option>
                         <option value="success">Success (Won)</option>
                         <option value="closed">Closed (Lost)</option>
                       </select>
@@ -670,7 +671,12 @@ ${finalNotes}`;
                         });
                      }
 
-                     if (statusFilter === "new") {
+                     if (statusFilter === "active") {
+                        filtered = filtered.filter(x => {
+                           const st = (x.status || "").toLowerCase();
+                           return st === "new" || st === "ongoing" || st === "contacted" || st === "visit" || st === "quotation" || st === "negotiation";
+                        });
+                     } else if (statusFilter === "new") {
                         filtered = filtered.filter(x => (x.status || "").toLowerCase() === "new");
                      } else if (statusFilter === "ongoing") {
                         filtered = filtered.filter(x => {
