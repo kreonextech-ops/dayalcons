@@ -304,7 +304,7 @@ const Tasks = () => {
 
   return (
     <div className="w-full bg-[#F8FAFC] dark:bg-navy-900 h-auto pt-12 pb-24 font-sans text-[#475569] dark:text-gray-200">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-full px-2 sm:px-4">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 mt-8 md:mt-2">

@@ -294,7 +294,7 @@ const Clients = () => {
     <>
     {selectedClient && <ClientDetail client={selectedClient} onBack={(updated) => { if(updated && updated.id){ if (updated.deleted) { setClients(clients.filter(c => c.id !== updated.id)); } else { setClients(clients.map(c => c.id === updated.id ? updated : c)); } } setSelectedClient(null); fetchClients(false); }} />}
     <div className={`w-full max-w-full bg-[#F8FAFC] dark:bg-navy-900 h-auto pt-4 pb-8 ${selectedClient ? 'hidden' : 'block'}`}>
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 font-sans text-[#475569] dark:text-gray-200 dark:text-white">
+      <div className="w-full max-w-full px-2 sm:px-4 font-sans text-[#475569] dark:text-gray-200 dark:text-white">
         
         <div className="pt-2 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {/* 1. Breadcrumb & Header */}
@@ -344,7 +344,7 @@ const Clients = () => {
           <div className="sticky top-[60px] z-30 bg-[#F8FAFC] dark:bg-navy-900 pt-0 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 block pb-2">
           {/* 3. Search & Filter Toolbar */}
           <Card extra="shrink-0 p-3 border border-[#E2E8F0] dark:border-navy-700 mb-3 shadow-sm">
-              <div className="flex flex-row justify-between items-center gap-4 w-full overflow-x-auto pb-1">
+              <div className="flex flex-wrap xl:flex-nowrap justify-between items-center gap-2.5 w-full">
                 <div className="relative flex-1 min-w-[200px] max-w-[400px]">
                   <MdSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#64748B] dark:text-gray-400 text-xl" />
                   <input 
@@ -420,18 +420,18 @@ const Clients = () => {
           {/* 4. Clients Data Table */}
         <Card extra="flex flex-col border border-[#E2E8F0] dark:border-navy-700 overflow-hidden shadow-sm">
           <div className="overflow-auto w-full max-h-[760px] custom-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 bg-[#F8FAFC] dark:bg-navy-900 shadow-sm">
                 <tr className="bg-[#F8FAFC] dark:bg-navy-900 border-b border-[#E2E8F0] dark:border-navy-700">
-                  <th className="py-4 px-6 w-12"><input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" /></th>
-                    <th className="py-4 px-4 w-12 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Sl. No.</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Client Entity</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Contact Info</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Address</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Services & Projects</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Status</th>
-                  <th className="py-4 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Date Created</th>
-                  <th className="py-4 px-6 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                  <th className="py-3 px-2.5 w-10"><input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" /></th>
+                    <th className="py-3 px-2.5 w-12 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Sl. No.</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Client Entity</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Contact Info</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Address</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Services & Projects</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Status</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Date Created</th>
+                  <th className="py-3 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -472,7 +472,7 @@ const Clients = () => {
                      const paginated = filtered;
                      return paginated.map((client, index) => (
                         <tr key={client.id} className="border-b border-gray-100 hover:bg-gray-50 dark:hover:bg-navy-800 cursor-pointer" onClick={() => { if (Date.now() - lastCloseTime.current < 500) return; setSelectedClient(client); }}>
-                           <td className="py-2 px-6" onClick={(e) => e.stopPropagation()}>
+                           <td className="py-2 px-2.5" onClick={(e) => e.stopPropagation()}>
                               <input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" />
                            </td>
                              <td className="py-4 px-4 text-sm text-gray-800 font-bold">
@@ -486,21 +486,21 @@ const Clients = () => {
                               {client.email && <p className="text-sm text-gray-600">{client.email}</p>}
                               {client.phone && <p className="text-[12px] text-gray-500">{client.phone}</p>}
                            </td>
-                             <td className="py-2 px-4 text-[12px] text-gray-500 truncate max-w-[180px]" title={client.address || ""}>
+                             <td className="py-2 px-2.5 text-[12px] text-gray-500 truncate max-w-[180px]" title={client.address || ""}>
                                 {client.address || "-"}
                              </td>
-                             <td className="py-2 px-4 text-[13px] font-medium text-brand-500">
+                             <td className="py-2 px-2.5 text-[13px] font-medium text-brand-500">
                                 <div className="max-w-[150px] truncate" title={client.work_types || "-"}>{client.work_types || "-"}</div>
                                </td>
-                             <td className="py-2 px-4 text-sm">
+                             <td className="py-2 px-2.5 text-sm">
                               <span className={`px-3 py-1 rounded-full text-xs font-bold ${client.status === 'Ongoing' ? 'bg-yellow-100 text-yellow-700' : client.status === 'Closed' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
                                  {client.status || 'Ongoing'}
                               </span>
                            </td>
-                           <td className="py-2 px-4 text-[12px] text-gray-500">
+                           <td className="py-2 px-2.5 text-[12px] text-gray-500">
                                 {client.created_at ? new Date(client.created_at).toLocaleDateString("en-GB", { day: '2-digit', month: 'short', year: 'numeric' }) : "-"}
                              </td>
-                           <td className="py-2 px-6 text-right">
+                           <td className="py-2 px-2.5 text-right">
                                 {isAdmin && (
                                    <button onClick={(e) => { e.stopPropagation(); handleDeleteClient(client.id); }} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition" title="Delete Client">
                                       <MdDeleteOutline size={20} />

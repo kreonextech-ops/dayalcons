@@ -254,7 +254,7 @@ const Employees = () => {
 
   return (
     <div className="w-full bg-[#F8FAFC] min-h-screen pt-12 pb-24 font-sans text-[#475569]">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-full px-2 sm:px-4">
         
         {renderContent()}
       </div>

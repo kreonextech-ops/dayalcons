@@ -488,7 +488,7 @@ ${finalNotes}`;
           </div>
         </div>
       )}
-        <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-8 font-sans text-[#475569] dark:text-gray-200 dark:text-white">
+        <div className="w-full max-w-full px-2 sm:px-4 font-sans text-[#475569] dark:text-gray-200 dark:text-white">
           <div className="pt-2 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {/* 1. Breadcrumb & Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4 mt-2 md:mt-0">
@@ -537,8 +537,8 @@ ${finalNotes}`;
           <div className="sticky top-[60px] z-30 bg-[#F8FAFC] dark:bg-navy-900 pt-0 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 block pb-2">
           {/* 3. Search & Filter Toolbar */}
           <Card extra="shrink-0 p-3 border border-[#E2E8F0] dark:border-navy-700 mb-3 shadow-sm">
-              <div className="flex flex-row justify-between items-center gap-4 w-full overflow-x-auto pb-1">
-                <div className="relative flex-1 min-w-[200px] max-w-[400px]">
+              <div className="flex flex-wrap xl:flex-nowrap justify-between items-center gap-2.5 w-full">
+                <div className="relative flex-1 min-w-[180px] max-w-[320px]">
                   <MdSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#64748B] dark:text-gray-400 text-xl" />
                   <input 
                     type="text" 
@@ -548,7 +548,7 @@ ${finalNotes}`;
                     className="w-full pl-10 pr-4 h-10 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] outline-none focus:border-[#2563EB] transition-colors" 
                   />
                 </div>
-                  <div className="flex gap-3 flex-nowrap items-center shrink-0">
+                  <div className="flex flex-wrap lg:flex-nowrap gap-2 items-center">
                     <div className="flex items-center gap-1">
                        <input type="date" value={filterStartDate} onChange={(e) => { setFilterStartDate(e.target.value); setCurrentPage(1); }} className="h-10 px-2 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer" title="Start Date" />
                        <span className="text-[#64748B] dark:text-gray-400 text-sm">to</span>
@@ -557,7 +557,7 @@ ${finalNotes}`;
                       <select 
                         value={filterEmployee}
                         onChange={(e) => { setFilterEmployee(e.target.value); setCurrentPage(1); }}
-                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer w-[160px] truncate"
+                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer w-[140px] truncate"
                         title="Filter by Employee"
                       >
                         <option value="">All Employees</option>
@@ -574,7 +574,7 @@ ${finalNotes}`;
                       <select 
                         value={filterService}
                         onChange={(e) => { setFilterService(e.target.value); setCurrentPage(1); }}
-                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer w-[160px] truncate"
+                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer w-[140px] truncate"
                         title="Filter by Service"
                       >
                         <option value="">All Services</option>
@@ -589,7 +589,7 @@ ${finalNotes}`;
                       <select 
                         value={statusFilter}
                         onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[150px]"
+                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[135px]"
                         title="Filter by Status"
                       >
                         <option value="ongoing">Ongoing Leads</option>
@@ -602,7 +602,7 @@ ${finalNotes}`;
                       <select 
                         value={sortOrder}
                         onChange={(e) => { setSortOrder(e.target.value); setCurrentPage(1); }}
-                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[140px]"
+                        className="h-10 px-4 rounded-[10px] border border-[#E2E8F0] dark:border-navy-700 text-[14px] text-[#475569] dark:text-gray-200 dark:text-white outline-none focus:border-[#2563EB] bg-transparent dark:bg-navy-900 cursor-pointer min-w-[130px]"
                       >
                         <optgroup label="Sort By">
                            <option value="newest">Newest First</option>
@@ -626,21 +626,21 @@ ${finalNotes}`;
           {/* 4. Leads Data Table */}
         <Card extra="flex flex-col border border-[#E2E8F0] dark:border-navy-700 overflow-hidden shadow-sm">
           <div className="overflow-auto w-full max-h-[760px] custom-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[900px]">
+            <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 bg-[#F8FAFC] dark:bg-navy-900 shadow-sm">
                 <tr className="bg-[#F8FAFC] dark:bg-navy-900 border-b border-[#E2E8F0] dark:border-navy-700">
-                  <th className="py-2 px-6 w-12"><input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" /></th>
-                  <th className="py-2 px-4 w-12 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Sl. No.</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Lead</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Contact</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Source</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Address</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Service</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Status</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Temperature</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Arriving Date</th>
-                  <th className="py-2 px-4 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Assigned</th>
-                  <th className="py-2 px-6 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                  <th className="py-2 px-2.5 w-10"><input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" /></th>
+                  <th className="py-2 px-2 w-12 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Sl. No.</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Lead</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Contact</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Source</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Address</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Service</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Status</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Temperature</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Arriving Date</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Assigned</th>
+                  <th className="py-2 px-2.5 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -742,26 +742,26 @@ ${finalNotes}`;
                                 setSelectedLead(activeLead);
                               }
                            }}>
-                           <td className="py-2 px-6" onClick={(e) => e.stopPropagation()}>
+                           <td className="py-2 px-2.5" onClick={(e) => e.stopPropagation()}>
                               <input type="checkbox" className="w-4 h-4 rounded text-[#2563EB] border-[#E2E8F0] dark:border-navy-700 cursor-pointer" />
                            </td>
-                               <td className="py-2 px-4 text-sm text-gray-800 font-bold">
+                               <td className="py-2 px-2.5 text-sm text-gray-800 font-bold">
                                   {filtered.length - ((currentPage - 1) * 10 + index)}
                                </td>
                            <td className="py-2 px-4">
                               <p className="text-sm text-gray-800 font-bold">{lead.name}</p>
                               {lead.email && <p className="text-[11px] text-gray-400">{lead.email}</p>}
                            </td>
-                           <td className="py-2 px-4 text-sm text-gray-600">{lead.phone || "-"}</td>
-                           <td className="py-2 px-4 text-sm text-gray-600">{lead.source || "-"}</td>
-                            <td className="py-2 px-4 text-sm text-gray-600 truncate max-w-[150px]" title={lead.address || ""}>{lead.address || "-"}</td>
-                           <td className="py-2 px-4 text-sm text-gray-600">{lead.service_type || "-"}</td>
-                           <td className="py-2 px-4 text-sm">
+                           <td className="py-2 px-2.5 text-sm text-gray-600">{lead.phone || "-"}</td>
+                           <td className="py-2 px-2.5 text-sm text-gray-600">{lead.source || "-"}</td>
+                            <td className="py-2 px-2.5 text-sm text-gray-600 truncate max-w-[150px]" title={lead.address || ""}>{lead.address || "-"}</td>
+                           <td className="py-2 px-2.5 text-sm text-gray-600">{lead.service_type || "-"}</td>
+                           <td className="py-2 px-2.5 text-sm">
                               <span className={`px-3 py-1 rounded-full text-xs font-bold ${lead.status === 'New' ? 'bg-blue-100 text-blue-700' : (lead.status === 'Ongoing' || lead.status === 'Contacted') ? 'bg-yellow-100 text-yellow-700' : lead.status === 'Converted' ? 'bg-green-100 text-green-700' : lead.status === 'Closed' ? 'bg-red-100 text-red-700' : 'bg-gray-100 dark:bg-navy-700 text-gray-600'}`}>
                                  {lead.status}
                               </span>
                            </td>
-                           <td className="py-2 px-4 text-sm text-gray-600 font-medium">
+                           <td className="py-2 px-2.5 text-sm text-gray-600 font-medium">
                               {(() => {
                                   const temp = (lead.lead_temperature || '').toLowerCase();
                                   if (temp.includes('hot')) return <span className="text-red-500 font-semibold">Hot</span>;
@@ -770,11 +770,11 @@ ${finalNotes}`;
                                   return <span className="text-gray-400">{lead.lead_temperature || "-"}</span>;
                                })()}
                            </td>
-                           <td className="py-2 px-4 text-sm text-gray-600">{lead.created_at ? new Date(lead.created_at).toLocaleDateString('en-GB') : "-"}</td>
-                           <td className="py-2 px-4 text-sm font-medium text-gray-800">
+                           <td className="py-2 px-2.5 text-sm text-gray-600">{lead.created_at ? new Date(lead.created_at).toLocaleDateString('en-GB') : "-"}</td>
+                           <td className="py-2 px-2.5 text-sm font-medium text-gray-800">
                               {lead.assigned_to ? (lead.assigned_to.split(",").filter(Boolean).map(id => employeesMap[id.trim()] || (id.includes("-") ? `EMP-${id.substring(0, 5).toUpperCase()}` : id)).join(", ")) : "Unassigned"}
                            </td>
-                           <td className="py-2 px-6 text-right">
+                           <td className="py-2 px-2.5 text-right">
                                {isAdmin && (
                                  <button onClick={(e) => { e.stopPropagation(); handleDeleteLead(lead.id); }} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition" title="Delete Lead">
                                     <MdDeleteOutline size={20} />

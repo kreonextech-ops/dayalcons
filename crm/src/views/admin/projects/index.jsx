@@ -208,7 +208,7 @@ const Projects = () => {
 
   return (
     <div className="w-full bg-[#F8FAFC] dark:bg-navy-900 h-auto pt-12 pb-24 font-sans text-[#475569] dark:text-gray-200 dark:text-white">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-full px-2 sm:px-4">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 mt-8 md:mt-2">
@@ -274,7 +274,7 @@ const Projects = () => {
         {/* Table */}
         <Card extra="flex flex-col border border-[#E2E8F0] dark:border-navy-700 overflow-hidden shadow-sm">
            <div className="overflow-auto w-full max-h-[760px] custom-scrollbar">
-             <table className="w-full text-left border-collapse min-w-[900px]">
+             <table className="w-full text-left border-collapse">
                <thead className="sticky top-0 z-20 bg-[#F8FAFC] dark:bg-navy-900 shadow-sm">
                  <tr className="bg-[#F8FAFC] dark:bg-navy-900 border-b border-[#E2E8F0] dark:border-navy-700">
                    <th className="py-4 px-6 text-[12px] font-medium text-[#64748B] dark:text-gray-400 uppercase tracking-wider">Case ID</th>
