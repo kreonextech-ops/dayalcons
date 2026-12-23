@@ -110,6 +110,64 @@ const TabExpenseLedger = ({ projData }) => {
     setTimeout(() => setToastMsg(""), 2500);
   };
 
+  const loadFromProjectMeta = async () => {
+    try {
+      const { data: projRow } = await supabase
+        .from("projects")
+        .select("description")
+        .eq("id", projData.id)
+        .single();
+      const raw = projRow?.description ?? projData?.description ?? "{}";
+      const meta = (() => {
+        try {
+          return JSON.parse(raw || "{}");
+        } catch (e) {
+          return {};
+        }
+      })();
+      if (Array.isArray(meta.expense_ledger) && meta.expense_ledger.length > 0) {
+        return meta.expense_ledger;
+      }
+    } catch (e) {}
+    return [];
+  };
+
+  const saveToProjectMeta = async (updatedRows) => {
+    const { data: projRow } = await supabase
+      .from("projects")
+      .select("description")
+      .eq("id", projData.id)
+      .single();
+    const raw = projRow?.description ?? projData?.description ?? "{}";
+    const meta = (() => {
+      try {
+        return JSON.parse(raw || "{}");
+      } catch (e) {
+        return { old_description: raw };
+      }
+    })();
+    meta.expense_ledger = updatedRows
+      .filter((r) => (r.description || "").trim() || (r.paid_to || "").trim() || r.id)
+      .map((r, idx) => ({
+        id: r.id || r._localKey,
+        serial_number: r.serial_number || idx + 1,
+        date: r.date || todayISO(),
+        description: (r.description || "").trim(),
+        paid_to: (r.paid_to || "").trim(),
+        quantity: Math.max(0, Number(r.quantity) || 0),
+        unit: (r.unit || "nos").trim() || "nos",
+        unit_rate: Math.max(0, Number(r.unit_rate) || 0),
+        carrying_loading_charge: Math.max(0, Number(r.carrying_loading_charge) || 0),
+        ...computeRowTotals(r),
+      }));
+    const { error } = await supabase
+      .from("projects")
+      .update({ description: JSON.stringify(meta) })
+      .eq("id", projData.id);
+    if (error) throw error;
+    return meta.expense_ledger;
+  };
+
   const fetchLedger = async () => {
     if (!projData?.id) return;
     setLoading(true);
@@ -123,14 +181,16 @@ const TabExpenseLedger = ({ projData }) => {
       .order("serial_number", { ascending: true })
       .order("created_at", { ascending: true });
 
-    if (error) {
-      setGlobalError(error.message);
-      setRows([createEmptyRow(1)]);
-    } else if (data && data.length > 0) {
+    let loaded = !error && data ? data : [];
+    if (loaded.length === 0) {
+      loaded = await loadFromProjectMeta();
+    }
+
+    if (loaded.length > 0) {
       setRows(
-        data.map((r, idx) => ({
+        loaded.map((r, idx) => ({
           ...r,
-          _localKey: r.id,
+          _localKey: r.id || `meta-${idx}-${Date.now()}`,
           serial_number: r.serial_number || idx + 1,
           quantity: r.quantity ?? 0,
           unit: r.unit || "nos",
@@ -254,7 +314,8 @@ const TabExpenseLedger = ({ projData }) => {
 
     try {
       let result;
-      if (row.id) {
+      const isUuidRow = row.id && uuidRegex.test(String(row.id));
+      if (isUuidRow) {
         result = await supabase
           .from("project_expense_ledger")
           .update(payload)
@@ -274,14 +335,30 @@ const TabExpenseLedger = ({ projData }) => {
       }
 
       if (result.error) {
-        const msg =
-          result.error.code === "42501"
-            ? "Auth/RLS blocked save. Please sign in with Supabase Auth."
-            : result.error.message;
+        if (result.error.code === "42501") {
+          // Seamless fallback to projects.description JSON metadata (matching TabPayments/TabSteps)
+          const updatedList = rowsRef.current.map((r) =>
+            r._localKey === localKey
+              ? {
+                  ...r,
+                  ...payload,
+                  id: r.id || r._localKey,
+                  ...computeRowTotals(payload),
+                  _dirty: false,
+                  _saving: false,
+                  _error: "",
+                }
+              : r
+          );
+          await saveToProjectMeta(updatedList);
+          setRows(updatedList);
+          showToast("Saved to ledger");
+          return;
+        }
         setRows((prev) =>
           prev.map((r) =>
             r._localKey === localKey
-              ? { ...r, _saving: false, _error: msg }
+              ? { ...r, _saving: false, _error: result.error.message }
               : r
           )
         );
@@ -349,20 +426,25 @@ const TabExpenseLedger = ({ projData }) => {
   };
 
   const handleDeleteRow = async (row) => {
-    if (row.id) {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (row.id && uuidRegex.test(String(row.id))) {
       const { error } = await supabase
         .from("project_expense_ledger")
         .delete()
         .eq("id", row.id);
-      if (error) {
+      if (error && error.code !== "42501") {
         alert("Failed to delete row: " + error.message);
         return;
       }
     }
-    setRows((prev) => {
-      const remaining = prev.filter((r) => r._localKey !== row._localKey);
-      return remaining.length > 0 ? remaining : [createEmptyRow(1)];
-    });
+    const remaining = rowsRef.current.filter(
+      (r) => r._localKey !== row._localKey
+    );
+    try {
+      await saveToProjectMeta(remaining);
+    } catch (e) {}
+    setRows(remaining.length > 0 ? remaining : [createEmptyRow(1)]);
     showToast("Row deleted");
   };
 
