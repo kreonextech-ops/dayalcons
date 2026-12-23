@@ -10,6 +10,7 @@ import TabWorkspace from "./components/TabWorkspace";
 import TabScope from "./components/TabScope";
 import TabSteps from "./components/TabSteps";
 import TabPayments from "./components/TabPayments";
+import TabExpenseLedger from "./components/TabExpenseLedger";
 
 // CRM shared tabs
 import TabTasks from "../crm/components/TabTasks";
@@ -125,7 +126,7 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
   const isAdmin = loggedInUser?.role === 'Admin' || (loggedInUser?.role && loggedInUser.role.toUpperCase() === 'CRO') || (loggedInUser?.designation && loggedInUser.designation.toUpperCase().includes('CRO'));
 
   const tabs = [
-    "Overview", "Scope", "Workspace", "Steps", "Payments", "Follow Ups", "Tasks", 
+    "Overview", "Scope", "Workspace", "Steps", "Payments", "Expense & Material Ledger", "Follow Ups", "Tasks", 
     "Timeline", "Communication"
   ];
 
@@ -203,7 +204,7 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
       <div className="flex flex-col lg:flex-row gap-8">
         
         {/* Content */}
-        <div className="w-full lg:w-[72%]">
+        <div className={`w-full ${activeTab === "Expense & Material Ledger" ? "lg:w-full" : "lg:w-[72%]"}`}>
           {/* Tabs */}
           <div className="sticky top-0 z-10 flex gap-2 overflow-x-auto bg-[#F8FAFC] dark:bg-navy-900 py-4 border-b border-[#E2E8F0] dark:border-navy-700 mb-6 custom-scrollbar">
             {tabs.map(tab => (
@@ -283,6 +284,7 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
             {activeTab === "Workspace" && <TabWorkspace projData={projData} />}
             {activeTab === "Steps" && <TabSteps projData={projData} onUpdate={onUpdate} />}
             {activeTab === "Payments" && <TabPayments projData={projData} onUpdate={onUpdate} isAdmin={isAdmin} />}
+            {activeTab === "Expense & Material Ledger" && <TabExpenseLedger projData={projData} />}
             
             {/* Convert projData to client format for CRM components */}
             {activeTab === "Tasks" && <TabTasks leadData={{ id: projData.client_id, name: clientName }} isClient={true} entityType="project" entityId={projData.id} />} 
@@ -293,7 +295,7 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
         </div>
 
         {/* Right Sidebar (28%) */}
-        <div className="w-full lg:w-[28%] relative">
+        <div className={`w-full lg:w-[28%] relative ${activeTab === "Expense & Material Ledger" ? "hidden" : ""}`}>
           <div className="sticky top-6 flex flex-col gap-6">
 
             <Card extra="p-6">
