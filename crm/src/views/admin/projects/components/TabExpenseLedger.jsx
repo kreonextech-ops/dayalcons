@@ -192,10 +192,10 @@ const TabExpenseLedger = ({ projData }) => {
           ...r,
           _localKey: r.id || `meta-${idx}-${Date.now()}`,
           serial_number: r.serial_number || idx + 1,
-          quantity: r.quantity ?? 0,
+          quantity: Number(r.quantity) ? r.quantity : "",
           unit: r.unit || "nos",
-          unit_rate: r.unit_rate ?? 0,
-          carrying_loading_charge: r.carrying_loading_charge ?? 0,
+          unit_rate: Number(r.unit_rate) ? r.unit_rate : "",
+          carrying_loading_charge: Number(r.carrying_loading_charge) ? r.carrying_loading_charge : "",
           ...computeRowTotals(r),
           _dirty: false,
           _saving: false,
@@ -405,10 +405,10 @@ const TabExpenseLedger = ({ projData }) => {
       date: sourceRow.date || todayISO(),
       description: sourceRow.description || "",
       paid_to: sourceRow.paid_to || "",
-      quantity: sourceRow.quantity ?? 0,
+      quantity: Number(sourceRow.quantity) ? sourceRow.quantity : "",
       unit: sourceRow.unit || "nos",
-      unit_rate: sourceRow.unit_rate ?? 0,
-      carrying_loading_charge: sourceRow.carrying_loading_charge ?? 0,
+      unit_rate: Number(sourceRow.unit_rate) ? sourceRow.unit_rate : "",
+      carrying_loading_charge: Number(sourceRow.carrying_loading_charge) ? sourceRow.carrying_loading_charge : "",
       ...computeRowTotals(sourceRow),
       _dirty: true,
     };
@@ -930,8 +930,13 @@ const TabExpenseLedger = ({ projData }) => {
                           type="number"
                           min="0"
                           step="any"
-                          value={row.quantity}
+                          value={Number(row.quantity) === 0 ? "" : row.quantity}
                           placeholder="0"
+                          onFocus={() => {
+                            if (Number(row.quantity) === 0) {
+                              handleFieldChange(row._localKey, "quantity", "");
+                            }
+                          }}
                           onChange={(e) =>
                             handleFieldChange(
                               row._localKey,
@@ -994,8 +999,13 @@ const TabExpenseLedger = ({ projData }) => {
                           type="number"
                           min="0"
                           step="any"
-                          value={row.unit_rate}
+                          value={Number(row.unit_rate) === 0 ? "" : row.unit_rate}
                           placeholder="0.00"
+                          onFocus={() => {
+                            if (Number(row.unit_rate) === 0) {
+                              handleFieldChange(row._localKey, "unit_rate", "");
+                            }
+                          }}
                           onChange={(e) =>
                             handleFieldChange(
                               row._localKey,
@@ -1033,8 +1043,17 @@ const TabExpenseLedger = ({ projData }) => {
                           type="number"
                           min="0"
                           step="any"
-                          value={row.carrying_loading_charge}
+                          value={Number(row.carrying_loading_charge) === 0 ? "" : row.carrying_loading_charge}
                           placeholder="0.00"
+                          onFocus={() => {
+                            if (Number(row.carrying_loading_charge) === 0) {
+                              handleFieldChange(
+                                row._localKey,
+                                "carrying_loading_charge",
+                                ""
+                              );
+                            }
+                          }}
                           onChange={(e) =>
                             handleFieldChange(
                               row._localKey,
