@@ -742,11 +742,7 @@ const TabExpenseLedger = ({ projData }) => {
                   return (
                     <tr
                       key={row._localKey}
-                      className={`border-b border-[#E2E8F0] dark:border-navy-700 transition-colors ${
-                        row._error
-                          ? "bg-red-50/50 dark:bg-red-900/10"
-                          : "hover:bg-gray-50/70 dark:hover:bg-navy-800/60"
-                      }`}
+                      className="border-b border-[#E2E8F0] dark:border-navy-700 transition-colors hover:bg-gray-50/70 dark:hover:bg-navy-800/60"
                     >
                       {/* 1. serial_number */}
                       <td className="border-r border-[#E2E8F0] dark:border-navy-700 px-2 py-1.5 text-center text-[13px] font-bold text-[#64748B] dark:text-gray-400 select-none">
@@ -1015,7 +1011,7 @@ const TabExpenseLedger = ({ projData }) => {
                         </div>
                         {row._error && (
                           <p
-                            className="text-[10px] text-red-600 font-semibold leading-tight mt-0.5"
+                            className="text-[10px] text-amber-600 font-medium leading-tight mt-0.5"
                             title={row._error}
                           >
                             {row._error}
