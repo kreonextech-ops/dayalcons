@@ -126,8 +126,9 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
   const isAdmin = loggedInUser?.role === 'Admin' || (loggedInUser?.role && loggedInUser.role.toUpperCase() === 'CRO') || (loggedInUser?.designation && loggedInUser.designation.toUpperCase().includes('CRO'));
 
   const tabs = [
-    "Overview", "Scope", "Workspace", "Steps", "Payments", "Expense & Material Ledger", "Follow Ups", "Tasks", 
-    "Timeline", "Communication"
+    "Overview", "Scope", "Workspace", "Steps", "Payments",
+    ...(isAdmin ? ["Expense & Material Ledger"] : []),
+    "Follow Ups", "Tasks", "Timeline", "Communication"
   ];
 
   if (!projData) return null;
@@ -284,7 +285,7 @@ const ProjectDetail = ({ projData, onBack, onUpdate }) => {
             {activeTab === "Workspace" && <TabWorkspace projData={projData} />}
             {activeTab === "Steps" && <TabSteps projData={projData} onUpdate={onUpdate} />}
             {activeTab === "Payments" && <TabPayments projData={projData} onUpdate={onUpdate} isAdmin={isAdmin} />}
-            {activeTab === "Expense & Material Ledger" && <TabExpenseLedger projData={projData} />}
+            {activeTab === "Expense & Material Ledger" && isAdmin && <TabExpenseLedger projData={projData} />}
             
             {/* Convert projData to client format for CRM components */}
             {activeTab === "Tasks" && <TabTasks leadData={{ id: projData.client_id, name: clientName }} isClient={true} entityType="project" entityId={projData.id} />} 
