@@ -231,6 +231,13 @@ const TabExpenseLedger = ({ projData }) => {
       )
     );
 
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const validCreatedBy =
+      loggedInUser?.id && uuidRegex.test(String(loggedInUser.id))
+        ? loggedInUser.id
+        : null;
+
     // Do NOT send `amount` or `total_amount` — computed server-side in PostgreSQL
     const payload = {
       project_id: projData.id,
@@ -242,7 +249,7 @@ const TabExpenseLedger = ({ projData }) => {
       unit: (row.unit || "nos").trim() || "nos",
       unit_rate: rate,
       carrying_loading_charge: carrying,
-      created_by: loggedInUser?.name || "CRM User",
+      created_by: validCreatedBy,
     };
 
     try {
