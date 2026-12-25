@@ -7,6 +7,13 @@ import { initGlobalAudit } from "./utils/globalAudit";
 
 initGlobalAudit();
 
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((regs) => regs.forEach((r) => r.unregister()))
+    .catch(() => {});
+}
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
