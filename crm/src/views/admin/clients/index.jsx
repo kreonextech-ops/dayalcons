@@ -365,6 +365,7 @@ const Clients = () => {
                         <option value="">All Statuses</option>
                         <option value="Ongoing">Ongoing</option>
                         <option value="Hold">Hold</option>
+                        <option value="Success">Success</option>
                         <option value="Closed">Closed</option>
                       </select>
                       <select 
@@ -493,7 +494,7 @@ const Clients = () => {
                                 <div className="max-w-[150px] truncate" title={client.work_types || "-"}>{client.work_types || "-"}</div>
                                </td>
                              <td className="py-2 px-2.5 text-sm">
-                              <span className={`px-3 py-1 rounded-full text-xs font-bold ${client.status === 'Ongoing' ? 'bg-yellow-100 text-yellow-700' : client.status === 'Closed' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
+                              <span className={`px-3 py-1 rounded-full text-xs font-bold ${client.status === 'Ongoing' ? 'bg-yellow-100 text-yellow-700' : client.status === 'Success' ? 'bg-green-100 text-green-700' : client.status === 'Closed' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
                                  {client.status || 'Ongoing'}
                               </span>
                            </td>

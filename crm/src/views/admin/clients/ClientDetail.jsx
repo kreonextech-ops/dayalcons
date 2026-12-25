@@ -530,12 +530,14 @@ const ClientDetail = ({ client, onBack }) => {
             className={`appearance-none cursor-pointer outline-none shadow-md rounded-full px-4 py-1 text-xs font-bold tracking-wide uppercase ${
               clientData.status === 'Ongoing' ? 'bg-yellow-500 text-white' : 
               clientData.status === 'Hold' ? 'bg-blue-500 text-white' : 
+              clientData.status === 'Success' ? 'bg-green-600 text-white' : 
               clientData.status === 'Closed' ? 'bg-red-500 text-white' :
               'bg-yellow-500 text-white'
             }`}
           >
             <option value="Ongoing">STATUS: ONGOING</option>
             <option value="Hold">STATUS: HOLD</option>
+            <option value="Success">STATUS: SUCCESS</option>
             <option value="Closed">STATUS: CLOSED</option>
           </select>
           {isAdmin && (
