@@ -4,5 +4,19 @@
       "path": "/api/cron/backup",
       "schedule": "0 2 * * 0"
     }
+  ],
+  "headers": [
+    {
+      "source": "/crm",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
+      ]
+    },
+    {
+      "source": "/crm/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, proxy-revalidate" }
+      ]
+    }
   ]
 }

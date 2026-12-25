@@ -1,3 +1,22 @@
+const showSaveErrorToast = (message) => {
+    try {
+        if (typeof document === "undefined") return;
+        let container = document.getElementById("dayal-global-error-toast");
+        if (!container) {
+            container = document.createElement("div");
+            container.id = "dayal-global-error-toast";
+            container.style.cssText = "position:fixed;top:16px;right:16px;z-index:99999;max-width:420px;background:#DC2626;color:#fff;padding:12px 16px;border-radius:12px;font-family:sans-serif;font-size:13px;font-weight:600;box-shadow:0 10px 25px rgba(220,38,38,0.35);display:flex;align-items:center;gap:10px;";
+            document.body.appendChild(container);
+        }
+        container.textContent = message;
+        container.style.display = "flex";
+        clearTimeout(window._dayalErrorToastTimer);
+        window._dayalErrorToastTimer = setTimeout(() => {
+            if (container) container.style.display = "none";
+        }, 6000);
+    } catch (e) {}
+};
+
 export const initGlobalAudit = () => {
     if (window._auditInitialized) return;
     window._auditInitialized = true;
@@ -42,7 +61,43 @@ export const initGlobalAudit = () => {
             }
         }
 
-        const response = await originalFetch(...args);
+        let response;
+        try {
+            response = await originalFetch(...args);
+        } catch (networkErr) {
+            if (isTracked) {
+                showSaveErrorToast("Save failed: Network/connection blocked. Disable VPN/adblocker or check internet.");
+            }
+            throw networkErr;
+        }
+
+        // Auto-recover from stale/expired Supabase Auth JWT in localStorage (401)
+        if (isTracked && response.status === 401) {
+            try {
+                Object.keys(localStorage)
+                    .filter((k) => k.startsWith("sb-") && k.endsWith("-auth-token"))
+                    .forEach((k) => localStorage.removeItem(k));
+
+                const retryHeaders = new Headers(config?.headers || {});
+                retryHeaders.set("apikey", SUPABASE_KEY);
+                retryHeaders.set("Authorization", `Bearer ${SUPABASE_KEY}`);
+                const retryRes = await originalFetch(resource, { ...config, headers: retryHeaders });
+                if (retryRes) response = retryRes;
+            } catch (retryErr) {}
+        }
+
+        if (isTracked && !response.ok) {
+            try {
+                const clone = response.clone();
+                const errBody = await clone.json().catch(() => ({}));
+                // Skip toast for project_expense_ledger 42501 since it auto-falls back to projects metadata
+                if (!(table === "project_expense_ledger" && errBody?.code === "42501")) {
+                    showSaveErrorToast(`Save failed (${response.status}): ${errBody?.message || "Please refresh and sign in again."}`);
+                }
+            } catch (e) {
+                showSaveErrorToast(`Save failed (${response.status}). Please refresh and sign in again.`);
+            }
+        }
         
         try {
             if (isTracked && response.ok) {
